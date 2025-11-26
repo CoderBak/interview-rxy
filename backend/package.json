@@ -1,0 +1,22 @@
+{
+  "name": "ai-interview-backend",
+  "version": "1.0.0",
+  "description": "AI Interview System Backend",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "axios": "^1.11.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.1",
+    "ioredis": "^5.6.1",
+    "js-yaml": "^4.1.0",
+    "mongoose": "^8.15.0",
+    "rate-limit-redis": "^4.2.1",
+    "redis": "^5.5.6"
+  }
+}

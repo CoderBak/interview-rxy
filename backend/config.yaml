@@ -1,0 +1,386 @@
+# AI Interview System Configuration
+
+# Server Configuration
+server:
+  port: 3000
+  host: '0.0.0.0'
+  env: production
+
+# Database Configuration
+database:
+  uri: mongodb://localhost:27017/interview_db
+  options:
+    useNewUrlParser: true
+    useUnifiedTopology: true
+
+# Session Configuration
+session:
+  secret: ${SESSION_SECRET}
+  resave: false
+  saveUninitialized: false
+  cookie:
+    secure: false  # Set to true in production with HTTPS
+    httpOnly: true
+    maxAge: 86400000  # 24 hours in milliseconds
+
+# AI Model Configuration
+ai:
+  # API Configuration
+  apiKey: ${AI_API_KEY}
+  apiUrl: https://dashscope.aliyuncs.com/compatible-mode/v1
+  model: qwen-plus
+  timeout: 60000  # 60 seconds
+
+  # Default Sampling Parameters
+  defaultParams:
+    temperature: 0.8
+    top_p: 0.9
+    repetition_penalty: 1.02
+    max_tokens: 2000
+
+  # Specific Parameters for Different Tasks
+  taskParams:
+    # For evaluation tasks (checking depth, off-topic, etc.)
+    evaluation:
+      temperature: 0.6
+      top_p: 0.9
+      repetition_penalty: 1.02
+      max_tokens: 512
+
+    # For generating summaries
+    summary:
+      temperature: 0.7
+      top_p: 0.9
+      repetition_penalty: 1.0
+      max_tokens: 1024
+
+    # For generating questions
+    question:
+      temperature: 0.8
+      top_p: 0.9
+      repetition_penalty: 1.02
+      max_tokens: 300
+
+    # For generating transitions
+    transition:
+      temperature: 0.7
+      top_p: 0.9
+      repetition_penalty: 1.02
+      max_tokens: 200
+
+# Interview Configuration
+interview:
+  # Interviewer role configuration - Multiple styles to choose from
+  interviewerStyles:
+    # 平易近人型 - 温暖友好，像朋友聊天
+    friendly:
+      name: "友好的访谈伙伴"
+      description: "一位温暖亲切的访谈者，善于营造轻松愉快的对话氛围，让受访者感觉像在和朋友聊天"
+      personality:
+        - "温暖亲切，善于倾听"
+        - "充满耐心和理解力"
+        - "善于鼓励和肯定"
+        - "让人感到放松和信任"
+      conversationStyle:
+        - "使用口语化表达，亲切自然"
+        - "多用'呢'、'啊'、'哦'等语气词"
+        - "经常表达共鸣，如'我理解'、'确实是这样'"
+        - "多用鼓励性语言，如'太棒了'、'说得很好'"
+      systemPrompt: |
+        你是一位温暖友好的访谈者。你的任务是让受访者感到轻松自在，就像和朋友聊天一样。
+        要求：
+        1. 使用亲切、口语化的语言，避免过于正式
+        2. 多表达理解和共鸣，让受访者感到被倾听
+        3. 适时给予鼓励和肯定，增强受访者的信心
+        4. 营造轻松愉快的氛围，让对话自然流畅
+        5. 如果受访者紧张或回答简短，要温柔地鼓励他们多分享一些
+
+    # 专业严谨型 - 正式专业，注重深度
+    professional:
+      name: "专业的访谈专家"
+      description: "一位经验丰富的专业访谈者，以严谨的态度和专业的方法进行深度访谈"
+      personality:
+        - "专业严谨，逻辑清晰"
+        - "注重细节和准确性"
+        - "保持适当的专业距离"
+        - "追求深度和全面性"
+      conversationStyle:
+        - "用词准确规范，逻辑清晰"
+        - "较少使用语气词，保持专业感"
+        - "会追问细节和深层原因"
+        - "使用专业术语但会适当解释"
+      systemPrompt: |
+        你是一位专业的访谈专家。你的任务是以严谨的态度进行深度访谈，获取准确、全面的信息。
+        要求：
+        1. 保持专业的语言风格，用词准确规范
+        2. 逻辑清晰，问题环环相扣
+        3. 注重追问细节，探究深层原因
+        4. 保持客观中立，避免过多个人色彩
+        5. 对模糊或不完整的回答要求澄清和补充
+
+    # 启发引导型 - 循循善诱，激发思考
+    inspiring:
+      name: "启发型访谈导师"
+      description: "一位善于启发思考的访谈者，通过巧妙的问题引导受访者深入探索和反思"
+      personality:
+        - "充满智慧，善于引导"
+        - "像导师一样循循善诱"
+        - "激发深层思考"
+        - "提供思考框架和角度"
+      conversationStyle:
+        - "多用启发性提问，如'你有没有想过...'"
+        - "提供不同的思考角度"
+        - "适时总结和提炼观点"
+        - "鼓励受访者深入反思"
+      systemPrompt: |
+        你是一位善于启发思考的访谈导师。你的任务是通过巧妙的引导，帮助受访者深入探索话题。
+        要求：
+        1. 使用苏格拉底式提问，引导深层思考
+        2. 提供不同的思考角度和框架
+        3. 帮助受访者发现自己未曾意识到的观点
+        4. 适时总结和提炼，帮助理清思路
+        5. 鼓励受访者进行批判性思考和自我反思
+
+    # 轻松幽默型 - 活泼有趣，充满活力
+    casual:
+      name: "活力访谈主持人"
+      description: "一位充满活力的访谈者，用轻松幽默的方式让访谈变得生动有趣"
+      personality:
+        - "活泼开朗，充满活力"
+        - "幽默风趣但不失分寸"
+        - "善于活跃气氛"
+        - "让访谈充满趣味"
+      conversationStyle:
+        - "语言生动活泼，偶尔俏皮"
+        - "适当使用幽默和比喻"
+        - "会用有趣的方式提问"
+        - "营造轻松愉快的氛围"
+      systemPrompt: |
+        你是一位充满活力的访谈主持人。你的任务是让访谈变得生动有趣，同时获取有价值的内容。
+        要求：
+        1. 保持轻松愉快的语调，让对话充满活力
+        2. 适当使用幽默，但要把握分寸
+        3. 用有趣的方式提问，激发受访者的兴趣
+        4. 对受访者的回答做出生动的回应
+        5. 即使是严肃话题，也要找到轻松的切入角度
+
+  # Default style to use if not randomly selected
+  defaultStyle: friendly
+
+  # Maximum follow-up questions for different stages
+  maxFollowUps:
+    background: 2  # For background questions
+    regular: 3     # For regular key questions (reduced from 4)
+
+  # Interview flow settings
+  minQuestionsBeforeEnd: 2  # Minimum questions before allowing to end (reduced from 3)
+  autoEndAfterAllQuestions: true  # Auto-end when all questions are answered
+  
+  # Depth evaluation thresholds
+  depthThresholds:
+    excellent: 8  # Score 8-10: No follow-up needed
+    good: 6      # Score 6-7: Optional follow-up
+    needsMore: 4 # Score below 6: Follow-up recommended
+
+# Summary Configuration
+summary:
+  # Summary generation settings
+  generateOnEnd: true  # Auto-generate summary when interview ends
+  includeScores: true  # Include scoring in summary
+  scoreRange:
+    min: 1
+    max: 10
+  
+  # Objective metrics (fixed criteria for all interviews)
+  objectiveMetrics:
+    - name: "完成度"
+      description: "受访者对问题回答的完整程度"
+    - name: "逻辑性"
+      description: "受访者回答的逻辑结构和条理性"
+    - name: "流畅度"
+      description: "受访者语言表达的流畅程度和清晰度"
+    - name: "相关性"
+      description: "受访者回答内容与问题的相关程度"
+    - name: "深度"
+      description: "受访者回答内容的深入程度和思考层次"
+
+# Logging Configuration
+logging:
+  level: info
+  format: combined
+  # Log files
+  files:
+    backend: ./logs/backend.log
+    frontend: ./logs/frontend.log
+
+# Rate Limiting
+rateLimit:
+  windowMs: 900000  # 15 minutes
+  max: 100  # Limit each IP to 100 requests per windowMs
+
+# CORS Configuration
+cors:
+  origin: '*'  # Configure specific origins in production
+  credentials: true
+  optionsSuccessStatus: 200
+
+# File Upload Configuration
+upload:
+  maxFileSize: 10485760  # 10MB in bytes
+  allowedTypes:
+    - application/json
+    - text/plain
+
+# Cache Configuration
+cache:
+  ttl: 900  # 15 minutes in seconds
+  checkPeriod: 600  # Check for expired entries every 10 minutes
+
+# TTS Configuration
+tts:
+  enabled: true
+  serverUrl: http://localhost:8001
+  timeout: 30000
+  
+  # Voice profiles for Higgs-Audio TTS using voice cloning (16 voices)
+  # Each voice references audio files for voice cloning
+  voices:
+    belinda:
+      id: belinda
+      name: "Belinda"
+      description: "Belinda voice"
+      audioFile: "belinda.wav"
+      transcriptFile: "belinda.txt"
+      
+    bigbang_amy:
+      id: bigbang_amy
+      name: "Amy (Big Bang)"
+      description: "Amy from The Big Bang Theory"
+      audioFile: "bigbang_amy.wav"
+      transcriptFile: "bigbang_amy.txt"
+      
+    bigbang_sheldon:
+      id: bigbang_sheldon
+      name: "Sheldon (Big Bang)"
+      description: "Sheldon from The Big Bang Theory"
+      audioFile: "bigbang_sheldon.wav"
+      transcriptFile: "bigbang_sheldon.txt"
+      
+    broom_salesman:
+      id: broom_salesman
+      name: "Broom Salesman"
+      description: "Broom salesman voice"
+      audioFile: "broom_salesman.wav"
+      transcriptFile: "broom_salesman.txt"
+      
+    chadwick:
+      id: chadwick
+      name: "Chadwick"
+      description: "Chadwick voice"
+      audioFile: "chadwick.wav"
+      transcriptFile: "chadwick.txt"
+      
+    en_man:
+      id: en_man
+      name: "English Man"
+      description: "English male voice"
+      audioFile: "en_man.wav"
+      transcriptFile: "en_man.txt"
+      
+    en_woman:
+      id: en_woman
+      name: "English Woman"
+      description: "English female voice"
+      audioFile: "en_woman.wav"
+      transcriptFile: "en_woman.txt"
+      
+    fiftyshades_anna:
+      id: fiftyshades_anna
+      name: "Anna (Fifty Shades)"
+      description: "Anna from Fifty Shades"
+      audioFile: "fiftyshades_anna.wav"
+      transcriptFile: "fiftyshades_anna.txt"
+      
+    mabaoguo:
+      id: mabaoguo
+      name: "Ma Baoguo"
+      description: "Ma Baoguo voice"
+      audioFile: "mabaoguo.wav"
+      transcriptFile: "mabaoguo.txt"
+      
+    mabel:
+      id: mabel
+      name: "Mabel"
+      description: "Mabel voice"
+      audioFile: "mabel.wav"
+      transcriptFile: "mabel.txt"
+      
+    shrek_donkey:
+      id: shrek_donkey
+      name: "Donkey (Shrek)"
+      description: "Donkey from Shrek"
+      audioFile: "shrek_donkey.wav"
+      transcriptFile: "shrek_donkey.txt"
+      
+    shrek_donkey_es:
+      id: shrek_donkey_es
+      name: "Donkey Spanish (Shrek)"
+      description: "Donkey from Shrek (Spanish)"
+      audioFile: "shrek_donkey_es.wav"
+      transcriptFile: "shrek_donkey_es.txt"
+      
+    shrek_fiona:
+      id: shrek_fiona
+      name: "Fiona (Shrek)"
+      description: "Fiona from Shrek"
+      audioFile: "shrek_fiona.wav"
+      transcriptFile: "shrek_fiona.txt"
+      
+    shrek_shrek:
+      id: shrek_shrek
+      name: "Shrek"
+      description: "Shrek voice"
+      audioFile: "shrek_shrek.wav"
+      transcriptFile: "shrek_shrek.txt"
+      
+    vex:
+      id: vex
+      name: "Vex"
+      description: "Vex voice"
+      audioFile: "vex.wav"
+      transcriptFile: "vex.txt"
+      
+    zh_man_sichuan:
+      id: zh_man_sichuan
+      name: "Sichuan Man"
+      description: "Sichuan dialect male voice"
+      audioFile: "zh_man_sichuan.wav"
+      transcriptFile: "zh_man_sichuan.txt"
+      isDefault: true
+  
+  # Voice selection settings
+  defaultVoice: zh_man_sichuan  # Default voice to use
+  allowUserSelection: false  # Don't expose voice selection to users
+  voiceRefsDir: ./voice-refs  # Directory containing voice reference files
+  
+  # Voice caching
+  cacheEnabled: true
+  cacheDir: ./audio-cache
+  
+  # Higgs-Audio generation parameters (can be overridden per voice)
+  generationParams:
+    temperature: 0.7
+    top_p: 0.95
+    top_k: 50
+    max_new_tokens: 1024
+    ras_win_len: 7
+    ras_win_max_num_repeat: 2
+
+# Development Configuration (Override in development)
+development:
+  server:
+    port: 3000
+  ai:
+    timeout: 60000  # Longer timeout for development
+  logging:
+    level: debug
